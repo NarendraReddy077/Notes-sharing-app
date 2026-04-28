@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4 border-0 rounded-4">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="card-title text-primary fw-bold mb-0">{{ note.title }}</h2>
+                    <span class="badge bg-info text-dark rounded-pill px-3 py-2">
+                        <i class="fas fa-download me-1"></i> {{ note.downloads }} Downloads
+                    </span>
+                </div>
+                
+                <h6 class="text-muted mb-4">
+                    <i class="fas fa-book me-2"></i>{{ note.subject }} | <i class="fas fa-layer-group me-2 ms-2"></i>Sem: {{ note.semester }} | <i class="fas fa-tag me-2 ms-2"></i>Topic: {{ note.topic }}
+                </h6>
+                
+                <div class="p-3 bg-light rounded-3 mb-4">
+                    <h5 class="fw-bold mb-2">Description</h5>
+                    <p class="mb-0">{{ note.description }}</p>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted"><i class="fas fa-user-edit me-2"></i>Uploaded by <strong>{{ note.author.username }}</strong></span><br>
+                        <small class="text-muted"><i class="fas fa-calendar-alt me-2"></i>{{ note.timestamp.strftime('%B %d, %Y') }}</small>
+                    </div>
+                    <a href="{{ url_for('download', note_id=note.id) }}" class="btn btn-primary btn-lg shadow-sm px-4 rounded-pill">
+                        <i class="fas fa-download me-2"></i>Download File
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-4"><i class="fas fa-comments me-2 text-warning"></i>Reviews & Ratings</h4>
+                
+                {% if current_user.is_authenticated %}
+                <form action="{{ url_for('rate_note', note_id=note.id) }}" method="POST" class="mb-5 bg-light p-4 rounded-4 shadow-sm">
+                    <h6 class="fw-bold mb-3">Leave a Review</h6>
+                    <div class="mb-3">
+                        <label for="score" class="form-label">Rating</label>
+                        <select class="form-select w-auto" name="score" id="score" required>
+                            <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                            <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                            <option value="3">⭐⭐⭐ (3/5)</option>
+                            <option value="2">⭐⭐ (2/5)</option>
+                            <option value="1">⭐ (1/5)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="comment" class="form-label">Comment</label>
+                        <textarea class="form-control" name="comment" id="comment" rows="3" placeholder="Share your thoughts about this note..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning rounded-pill px-4 shadow-sm"><i class="fas fa-paper-plane me-2"></i>Submit Review</button>
+                </form>
+                {% else %}
+                <div class="alert alert-info rounded-3 mb-4">
+                    <i class="fas fa-info-circle me-2"></i>Please <a href="{{ url_for('login') }}" class="alert-link">login</a> to leave a review.
+                </div>
+                {% endif %}
+
+                <div class="reviews-list">
+                    {% for rating in note.ratings %}
+                    <div class="d-flex mb-4 pb-4 border-bottom">
+                        <div class="me-3">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 45px; height: 45px; font-size: 1.2rem;">
+                                {{ rating.user.username[0]|upper }}
+                            </div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h6 class="fw-bold mb-0">{{ rating.user.username }}</h6>
+                                <small class="text-muted">{{ rating.timestamp.strftime('%b %d, %Y') }}</small>
+                            </div>
+                            <div class="text-warning mb-2">
+                                {% for i in range(rating.score) %}⭐{% endfor %}
+                            </div>
+                            <p class="mb-0 text-secondary">{{ rating.comment }}</p>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center my-4">No reviews yet. Be the first to review this note!</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 rounded-4 bg-primary text-white">
+            <div class="card-body p-4 text-center">
+                <i class="fas fa-chart-line fa-3x mb-3 text-warning"></i>
+                <h4 class="fw-bold">Note Stats</h4>
+                <p class="mb-4 text-white-50">Performance of this material</p>
+                
+                <h2 class="display-4 fw-bold text-warning">{{ note.downloads }}</h2>
+                <p>Total Downloads</p>
+                
+                {% set ratings_list = note.ratings.all() %}
+                {% if ratings_list %}
+                    {% set avg_score = (ratings_list | map(attribute='score') | sum / ratings_list|length) | round(1) %}
+                    <h2 class="display-4 fw-bold mt-4 text-warning">{{ avg_score }}</h2>
+                    <p>Average Rating ({{ ratings_list|length }} reviews)</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

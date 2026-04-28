@@ -36,8 +36,6 @@ with app.app_context():
 
 @app.route('/')
 def welcome():
-    if current_user.is_authenticated:
-        return redirect(url_for('index'))
     return render_template('welcome.html')
 
 @app.route('/notes')
@@ -86,6 +84,19 @@ def logout():
 @app.route('/upload', methods=['GET', 'POST'])
 @login_required
 def upload():
+    # Check user storage quota (e.g., 50MB max per user)
+    MAX_USER_STORAGE = 50 * 1024 * 1024
+    user_notes = Note.query.filter_by(user_id=current_user.id).all()
+    current_storage = 0
+    for n in user_notes:
+        filepath = os.path.join(app.config['UPLOAD_FOLDER'], n.filename)
+        if os.path.exists(filepath):
+            current_storage += os.path.getsize(filepath)
+            
+    if current_storage >= MAX_USER_STORAGE:
+        flash('Storage quota exceeded. Please contact admin to increase your limit.')
+        return redirect(url_for('index'))
+
     if request.method == 'POST':
         if 'file' not in request.files:
             flash('No file part')
@@ -95,6 +106,7 @@ def upload():
             flash('No selected file')
             return redirect(request.url)
         if file and allowed_file(file.filename):
+            # Check individual file size from content length if possible, or just let it save and check. Werkzeug handles MAX_CONTENT_LENGTH globally.
             filename = secure_filename(file.filename)
             file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
             
@@ -170,10 +182,46 @@ def reject_note(note_id):
             os.remove(os.path.join(app.config['UPLOAD_FOLDER'], note.filename))
     except Exception as e:
         print(f"Error removing file: {e}")
+    
+    Rating.query.filter_by(note_id=note.id).delete()
     db.session.delete(note)
     db.session.commit()
     flash(f'Note "{note.title}" rejected and deleted.')
     return redirect(url_for('admin_dashboard'))
+
+@app.route('/note/<int:note_id>')
+def note_detail(note_id):
+    note = Note.query.get_or_404(note_id)
+    if not note.is_approved and (not current_user.is_authenticated or (not current_user.is_admin and note.author != current_user)):
+        flash('This note is pending approval.')
+        return redirect(url_for('index'))
+    return render_template('note_detail.html', note=note)
+
+@app.route('/note/<int:note_id>/rate', methods=['POST'])
+@login_required
+def rate_note(note_id):
+    note = Note.query.get_or_404(note_id)
+    score = int(request.form.get('score', 0))
+    comment = request.form.get('comment', '')
+    if score < 1 or score > 5:
+        flash('Invalid rating score.')
+        return redirect(url_for('note_detail', note_id=note_id))
+    
+    existing_rating = Rating.query.filter_by(user_id=current_user.id, note_id=note.id).first()
+    if existing_rating:
+        existing_rating.score = score
+        existing_rating.comment = comment
+    else:
+        rating = Rating(score=score, comment=comment, user=current_user, note=note)
+        db.session.add(rating)
+    db.session.commit()
+    flash('Rating submitted successfully.')
+    return redirect(url_for('note_detail', note_id=note_id))
+
+@app.route('/leaderboard')
+def leaderboard():
+    top_notes = Note.query.filter_by(is_approved=True).order_by(Note.downloads.desc()).limit(20).all()
+    return render_template('leaderboard.html', top_notes=top_notes)
 
 if __name__ == '__main__':
     app.run(debug=True)

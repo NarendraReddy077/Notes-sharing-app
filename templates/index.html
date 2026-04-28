@@ -1,39 +1,51 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="row mb-4">
+<div class="row mb-5 mt-3">
     <div class="col-md-12 text-center">
-        <h1 class="display-4">Discover Study Notes</h1>
-        <p class="lead text-muted">Share knowledge freely - upload, discover, and download study notes.</p>
+        <h1 class="display-4 fw-bold text-primary mb-3">Discover Study Notes</h1>
+        <p class="lead text-muted">Share knowledge freely - upload, discover, and download academic materials.</p>
     </div>
 </div>
 
 {% if query %}
-    <h3>Search results for: "{{ query }}"</h3>
+    <h4 class="mb-4 text-secondary"><i class="fas fa-search me-2"></i>Search results for: "<span class="text-dark">{{ query }}</span>"</h4>
 {% endif %}
 
-<div class="row row-cols-1 row-cols-md-3 g-4">
+<div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
     {% for note in notes %}
     <div class="col">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title text-primary">{{ note.title }}</h5>
-                <h6 class="card-subtitle mb-2 text-muted">{{ note.subject }} | Sem: {{ note.semester }}</h6>
-                <p class="card-text">{{ note.description[:100] }}{% if note.description|length > 100 %}...{% endif %}</p>
-                <div class="d-flex justify-content-between align-items-center mt-3">
-                    <span class="badge bg-secondary">{{ note.academic_year }}</span>
-                    <span class="text-muted small"><i class="fas fa-download"></i> {{ note.downloads }}</span>
+        <div class="card h-100 shadow-sm border-0 rounded-4">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 mb-2">{{ note.subject }}</span>
+                    {% set ratings_list = note.ratings.all() %}
+                    {% if ratings_list %}
+                        {% set avg = (ratings_list | map(attribute='score') | sum / ratings_list|length) | round(1) %}
+                        <span class="badge bg-warning text-dark"><i class="fas fa-star me-1"></i>{{ avg }}</span>
+                    {% endif %}
                 </div>
+                <h4 class="card-title fw-bold mb-1">
+                    <a href="{{ url_for('note_detail', note_id=note.id) }}" class="text-decoration-none text-dark">{{ note.title }}</a>
+                </h4>
+                <h6 class="card-subtitle mb-3 text-muted"><i class="fas fa-layer-group me-1"></i>Sem {{ note.semester }} | <i class="fas fa-calendar me-1"></i>{{ note.academic_year }}</h6>
+                <p class="card-text text-secondary">{{ note.description[:120] }}{% if note.description|length > 120 %}...{% endif %}</p>
             </div>
-            <div class="card-footer bg-transparent border-top-0 d-flex justify-content-between">
-                <small class="text-muted">By {{ note.author.username }}</small>
-                <a href="{{ url_for('download', note_id=note.id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-download"></i> Download</a>
+            <div class="card-footer bg-transparent border-top-0 px-4 pb-4 pt-0 d-flex justify-content-between align-items-end">
+                <div class="d-flex flex-column">
+                    <small class="text-muted mb-1"><i class="fas fa-user-circle me-1"></i>{{ note.author.username }}</small>
+                    <small class="text-muted"><i class="fas fa-download me-1"></i>{{ note.downloads }} DLs</small>
+                </div>
+                <a href="{{ url_for('note_detail', note_id=note.id) }}" class="btn btn-outline-primary rounded-pill px-4 shadow-sm">View <i class="fas fa-arrow-right ms-1"></i></a>
             </div>
         </div>
     </div>
     {% else %}
-    <div class="col-12 text-center mt-5">
-        <p class="text-muted">No notes found. Be the first to <a href="{{ url_for('upload') }}">upload</a>!</p>
+    <div class="col-12 text-center my-5 py-5 bg-white rounded-4 shadow-sm">
+        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+        <h3 class="text-muted">No notes found.</h3>
+        <p class="mb-4">Be the first to share your knowledge with the community!</p>
+        <a href="{{ url_for('upload') }}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm"><i class="fas fa-upload me-2"></i>Upload a Note</a>
     </div>
     {% endfor %}
 </div>
