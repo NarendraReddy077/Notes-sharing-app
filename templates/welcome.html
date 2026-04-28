@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-12 text-center mb-5">
+        <h1 class="display-3 fw-bold text-primary">Welcome to E-Notes</h1>
+        <p class="lead">Your centralized platform to share, discover, and download academic study materials.</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <!-- Student Access Card -->
+    <div class="col-md-5 mb-4">
+        <div class="card shadow h-100 border-0 rounded-4">
+            <div class="card-body text-center p-5">
+                <div class="mb-4">
+                    <i class="fas fa-user-graduate fa-4x text-info"></i>
+                </div>
+                <h3 class="card-title mb-3">Student Access</h3>
+                <p class="card-text text-muted mb-4">Upload, browse, and download study notes to boost your learning journey. Collaborate with your peers easily.</p>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('login') }}" class="btn btn-info btn-lg text-white">Student Login</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline-info">Create Account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Admin Access Card -->
+    <div class="col-md-5 mb-4">
+        <div class="card shadow h-100 border-0 rounded-4 bg-light">
+            <div class="card-body text-center p-5">
+                <div class="mb-4">
+                    <i class="fas fa-user-shield fa-4x text-warning"></i>
+                </div>
+                <h3 class="card-title mb-3">Admin Access</h3>
+                <p class="card-text text-muted mb-4">Manage platform content, review newly uploaded notes, and maintain quality standards across the library.</p>
+                <div class="d-grid gap-2 mt-auto">
+                    <a href="{{ url_for('login') }}" class="btn btn-warning btn-lg text-dark">Admin Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

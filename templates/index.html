@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12 text-center">
+        <h1 class="display-4">Discover Study Notes</h1>
+        <p class="lead text-muted">Share knowledge freely - upload, discover, and download study notes.</p>
+    </div>
+</div>
+
+{% if query %}
+    <h3>Search results for: "{{ query }}"</h3>
+{% endif %}
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for note in notes %}
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title text-primary">{{ note.title }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ note.subject }} | Sem: {{ note.semester }}</h6>
+                <p class="card-text">{{ note.description[:100] }}{% if note.description|length > 100 %}...{% endif %}</p>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <span class="badge bg-secondary">{{ note.academic_year }}</span>
+                    <span class="text-muted small"><i class="fas fa-download"></i> {{ note.downloads }}</span>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-top-0 d-flex justify-content-between">
+                <small class="text-muted">By {{ note.author.username }}</small>
+                <a href="{{ url_for('download', note_id=note.id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-download"></i> Download</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center mt-5">
+        <p class="text-muted">No notes found. Be the first to <a href="{{ url_for('upload') }}">upload</a>!</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
